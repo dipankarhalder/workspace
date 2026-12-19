@@ -40,25 +40,25 @@ struct AuthView: View {
 
                 VStack(alignment: .leading, spacing: 14) {
                     if isFirstUserSetup {
-                        LabeledInput("Full Name") {
+                        AppFormField("Full Name") {
                             TextField("e.g., Alex Rivera", text: $fullName)
                                 .appInputFieldStyle()
                         }
                     }
 
-                    LabeledInput("Email") {
+                    AppFormField("Email") {
                         TextField("name@company.com", text: $email)
                             .appInputFieldStyle()
                     }
 
-                    LabeledInput("Password") {
+                    AppFormField("Password") {
                         SecureField("Enter password", text: $password)
                             .appInputFieldStyle()
                             .onSubmit(submit)
                     }
 
                     if isFirstUserSetup {
-                        LabeledInput("Confirm Password") {
+                        AppFormField("Confirm Password") {
                             SecureField("Re-enter password", text: $confirmPassword)
                                 .appInputFieldStyle()
                                 .onSubmit(submit)
@@ -132,25 +132,6 @@ struct AuthView: View {
                 return
             }
             onAuthenticated(user)
-        }
-    }
-}
-
-private struct LabeledInput<Content: View>: View {
-    let label: String
-    @ViewBuilder let content: Content
-
-    init(_ label: String, @ViewBuilder content: () -> Content) {
-        self.label = label
-        self.content = content()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-            content
         }
     }
 }
