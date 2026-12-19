@@ -33,7 +33,7 @@ struct ProjectsHomeView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Top Header
-            HStack(spacing: 12) {
+            AppTopBar(horizontalPadding: 20, verticalPadding: 12) {
                 AppLogoView(size: 34)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -64,12 +64,6 @@ struct ProjectsHomeView: View {
 
                 Button("Sign Out", action: onSignOut)
                     .buttonStyle(AppSecondaryButtonStyle(height: AppControlMetrics.headerHeight))
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .background(.bar)
-            .overlay(alignment: .bottom) {
-                Divider()
             }
 
             if projects.isEmpty {
@@ -159,25 +153,10 @@ private struct ProjectGridCard: View {
 
     @State private var isHovered = false
 
-    private var doneColumnNames: Set<String> {
-        Set(project.columns.filter(\.isDoneColumn).map(\.name))
-    }
-
-    private var completedCount: Int {
-        project.tasks.filter { doneColumnNames.contains($0.statusName) || $0.isDone }.count
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(project.theme.color)
-                    .frame(width: 32, height: 32)
-                    .overlay {
-                        Text(String(project.name.prefix(1)).uppercased())
-                            .font(.headline.bold())
-                            .foregroundStyle(.white)
-                    }
+                ProjectAvatarBadge(project: project, size: 32, cornerRadius: 6, font: .headline.bold())
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(project.name)
@@ -185,7 +164,7 @@ private struct ProjectGridCard: View {
                         .foregroundStyle(.primary)
                         .lineLimit(1)
 
-                    Text("\(project.tasks.count) tasks • \(completedCount) done")
+                    Text("\(project.tasks.count) tasks • \(project.completedTaskCount) done")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -239,15 +218,7 @@ private struct ProjectGridCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(
-                    isHovered ? project.theme.color.opacity(0.6) : Color.secondary.opacity(0.18),
-                    lineWidth: isHovered ? 1.4 : 0.9
-                )
-        )
-        .contentShape(RoundedRectangle(cornerRadius: 10))
+        .appInteractiveCard(accentColor: project.theme.color, isHovered: isHovered)
         .onTapGesture(perform: onTap)
         .onHover { hovering in
             withAnimation(.easeOut(duration: 0.12)) {

@@ -44,21 +44,12 @@ struct ColumnEditorSheet: View {
 
                 Spacer()
 
-                Button {
+                AppCloseButton {
                     dismiss()
-                } label: {
-                    Image(systemName: "xmark.circle")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
             }
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Column Name")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-
+            AppFormField("Column Name", spacing: 6) {
                 TextField("e.g., QA, BLOCKED, BACKLOG", text: $name)
                     .appInputFieldStyle()
                     .focused($isNameFocused)

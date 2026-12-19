@@ -15,14 +15,6 @@ struct ProjectDetailHubView: View {
     @State private var isShowingEditProject = false
     @State private var isShowingTeamSheet = false
 
-    private var doneColumnNames: Set<String> {
-        Set(project.columns.filter(\.isDoneColumn).map(\.name))
-    }
-
-    private var completedCount: Int {
-        project.tasks.filter { doneColumnNames.contains($0.statusName) || $0.isDone }.count
-    }
-
     private var flowBadgeText: String {
         let count = project.flowDiagrams.count
         if count == 0 {
@@ -39,7 +31,7 @@ struct ProjectDetailHubView: View {
     var body: some View {
         VStack(spacing: 0) {
             // Top Navigation Bar
-            HStack(spacing: 12) {
+            AppTopBar(horizontalPadding: 20, verticalPadding: 12) {
                 AppLogoView(size: 26)
 
                 Button(action: onBackToProjects) {
@@ -47,14 +39,7 @@ struct ProjectDetailHubView: View {
                 }
                 .buttonStyle(AppSecondaryButtonStyle(height: AppControlMetrics.headerHeight))
 
-                RoundedRectangle(cornerRadius: 5)
-                    .fill(project.theme.color)
-                    .frame(width: 22, height: 22)
-                    .overlay {
-                        Text(String(project.name.prefix(1)).uppercased())
-                            .font(.caption.bold())
-                            .foregroundStyle(.white)
-                    }
+                ProjectAvatarBadge(project: project, size: 22, cornerRadius: 5, font: .caption.bold())
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(project.name)
@@ -76,12 +61,6 @@ struct ProjectDetailHubView: View {
                 Button("Sign Out", action: onSignOut)
                     .buttonStyle(AppSecondaryButtonStyle(height: AppControlMetrics.headerHeight))
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .background(.bar)
-            .overlay(alignment: .bottom) {
-                Divider()
-            }
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
@@ -96,7 +75,7 @@ struct ProjectDetailHubView: View {
                     LazyVGrid(columns: linkGridColumns, spacing: 16) {
                         HubLinkCard(
                             title: "Progress Report",
-                            subtitle: "Open the Kanban task board, manage columns, and track progress (\(completedCount)/\(project.tasks.count) done).",
+                            subtitle: "Open the Kanban task board, manage columns, and track progress (\(project.completedTaskCount)/\(project.tasks.count) done).",
                             systemImage: "rectangle.split.3x1",
                             accentColor: project.theme.color,
                             badgeText: "Board",
@@ -211,15 +190,7 @@ private struct HubLinkCard: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, minHeight: 165, alignment: .topLeading)
-            .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(
-                        isHovered ? accentColor.opacity(0.65) : Color.secondary.opacity(0.18),
-                        lineWidth: isHovered ? 1.4 : 0.9
-                    )
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 10))
+            .appInteractiveCard(accentColor: accentColor, isHovered: isHovered)
         }
         .buttonStyle(.plain)
         .onHover { hovering in

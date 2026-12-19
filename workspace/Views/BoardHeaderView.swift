@@ -13,7 +13,7 @@ struct BoardHeaderView: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        AppTopBar {
             AppLogoView(size: 26)
 
             Button(action: onBack) {
@@ -47,12 +47,6 @@ struct BoardHeaderView: View {
             }
             .buttonStyle(AppPrimaryButtonStyle(height: AppControlMetrics.headerHeight))
             .keyboardShortcut("n", modifiers: .command)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(.bar)
-        .overlay(alignment: .bottom) {
-            Divider()
         }
     }
 }

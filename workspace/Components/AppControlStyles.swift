@@ -88,37 +88,50 @@ struct AppSelectMenu<Option: Hashable, LabelContent: View>: View {
         .popover(isPresented: $isExpanded, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(options, id: \.self) { option in
-                    Button {
+                    AppPopoverOptionRow(isSelected: selection == option) {
                         selection = option
                         isExpanded = false
                     } label: {
-                        HStack(spacing: 8) {
-                            optionLabel(option)
-                                .font(.subheadline.weight(selection == option ? .semibold : .regular))
-                                .foregroundStyle(.primary)
-                                .lineLimit(1)
-
-                            Spacer(minLength: 12)
-
-                            if selection == option {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 11, weight: .semibold))
-                                    .foregroundStyle(Color.accentColor)
-                            }
-                        }
-                        .padding(.horizontal, 10)
-                        .frame(minWidth: 170, minHeight: 32, alignment: .leading)
-                        .background(
-                            selection == option ? Color.accentColor.opacity(0.10) : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 6)
-                        )
-                        .contentShape(RoundedRectangle(cornerRadius: 6))
+                        optionLabel(option)
                     }
-                    .buttonStyle(.plain)
                 }
             }
             .padding(6)
         }
+    }
+}
+
+struct AppPopoverOptionRow<LabelContent: View>: View {
+    let isSelected: Bool
+    var minWidth: CGFloat = 170
+    let action: () -> Void
+    @ViewBuilder let label: LabelContent
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                label
+                    .font(.subheadline.weight(isSelected ? .semibold : .regular))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+
+                Spacer(minLength: 12)
+
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Color.accentColor)
+                }
+            }
+            .padding(.horizontal, 10)
+            .frame(minWidth: minWidth, minHeight: 32, alignment: .leading)
+            .background(
+                isSelected ? Color.accentColor.opacity(0.10) : Color.clear,
+                in: RoundedRectangle(cornerRadius: 6)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 6))
+        }
+        .buttonStyle(.plain)
     }
 }
 

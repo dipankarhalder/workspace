@@ -24,7 +24,6 @@ struct TaskEditorSheet: View {
     @State private var hasEndDate: Bool
     @State private var dueDate: Date
     @State private var isFlagged: Bool
-    @StateObject private var richTextController = RichTextController()
     @FocusState private var isTitleFocused: Bool
 
     init(
@@ -78,49 +77,23 @@ struct TaskEditorSheet: View {
 
                 Spacer()
 
-                Button {
+                AppCloseButton {
                     dismiss()
-                } label: {
-                    Image(systemName: "xmark.circle")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
             }
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Title")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-
+            AppFormField("Title", spacing: 6) {
                 TextField("e.g., Optimize experience for mobile web", text: $title)
                     .appInputFieldStyle()
                     .focused($isTitleFocused)
             }
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Description")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-
-                VStack(spacing: 0) {
-                    RichTextToolbar(controller: richTextController)
-                    Divider()
-                    RichTextEditorView(
-                        attributedText: $attributedNotes,
-                        controller: richTextController
-                    )
-                    .frame(minHeight: 220, maxHeight: .infinity)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .strokeBorder(.secondary.opacity(0.28), lineWidth: 1)
-                )
+            AppFormField("Description", spacing: 6) {
+                AppRichTextEditorBox(attributedText: $attributedNotes, minHeight: 220)
             }
 
             HStack(alignment: .bottom, spacing: 20) {
-                LabeledPicker("Status") {
+                AppFormField("Status", spacing: 4) {
                     AppSelectMenu(
                         selection: $statusName,
                         options: columns.map(\.name),
@@ -131,7 +104,7 @@ struct TaskEditorSheet: View {
                     .fixedSize()
                 }
 
-                LabeledPicker("Priority") {
+                AppFormField("Priority", spacing: 4) {
                     AppSelectMenu(
                         selection: $priority,
                         options: TaskPriority.allCases,
@@ -142,7 +115,7 @@ struct TaskEditorSheet: View {
                     .fixedSize()
                 }
 
-                LabeledPicker("End Date") {
+                AppFormField("End Date", spacing: 4) {
                     HStack(spacing: 10) {
                         Toggle("Set date", isOn: $hasEndDate.animation(.snappy(duration: 0.18)))
                             .toggleStyle(.checkbox)
@@ -212,25 +185,6 @@ struct TaskEditorSheet: View {
         .frame(width: 780, height: 630)
         .onAppear {
             isTitleFocused = true
-        }
-    }
-}
-
-private struct LabeledPicker<Content: View>: View {
-    let label: String
-    @ViewBuilder let content: Content
-
-    init(_ label: String, @ViewBuilder content: () -> Content) {
-        self.label = label
-        self.content = content()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-            content
         }
     }
 }

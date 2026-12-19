@@ -1,18 +1,5 @@
 import SwiftUI
 
-struct NodeFramePreferenceKey: PreferenceKey {
-    static var defaultValue: [UUID: CGSize] = [:]
-
-    static func reduce(value: inout [UUID: CGSize], nextValue: () -> [UUID: CGSize]) {
-        value.merge(nextValue(), uniquingKeysWith: { _, new in new })
-    }
-}
-
-enum QuickAddDirection {
-    case right
-    case bottom
-}
-
 struct FlowNodeCardView<DragGestureType: Gesture>: View {
     @Environment(\.colorScheme) private var colorScheme
 
@@ -70,7 +57,6 @@ struct FlowNodeCardView<DragGestureType: Gesture>: View {
 
     var body: some View {
         ZStack(alignment: .center) {
-            // Core interactive node surface (card or pill)
             nodeSurface
                 .background(
                     GeometryReader { geo in
@@ -83,7 +69,6 @@ struct FlowNodeCardView<DragGestureType: Gesture>: View {
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onSelect)
                 .gesture(dragGesture)
-                // Connection drag ports along the 4 edges of the node surface
                 .overlay(alignment: .top) {
                     if showPorts {
                         connectionPort()
@@ -108,7 +93,6 @@ struct FlowNodeCardView<DragGestureType: Gesture>: View {
                             .offset(x: -5.5 * zoomScale)
                     }
                 }
-                // Quick-add "+" dropdown menus positioned inside the hoverable padded frame
                 .overlay(alignment: .trailing) {
                     if showQuickAdd {
                         quickAddPort(direction: .right)
@@ -121,7 +105,6 @@ struct FlowNodeCardView<DragGestureType: Gesture>: View {
                             .offset(y: 36 * zoomScale)
                     }
                 }
-                // Comment icon badge at top-right corner (notification-counter style)
                 .overlay(alignment: .topTrailing) {
                     let trimmedNote = node.noteText.trimmingCharacters(in: .whitespacesAndNewlines)
                     if !trimmedNote.isEmpty {
@@ -142,7 +125,6 @@ struct FlowNodeCardView<DragGestureType: Gesture>: View {
                     }
                 }
         }
-        // Real layout padding around the node so ports and "+" stay inside the hover & hit-test zone
         .padding(portPad)
         .onHover { hovering in
             withAnimation(.easeOut(duration: 0.12)) {
@@ -223,38 +205,15 @@ struct FlowNodeCardView<DragGestureType: Gesture>: View {
     }
 
     private var nodeMenu: some View {
-        Menu {
-            Button(action: onEdit) {
-                Label("Edit Node", systemImage: "square.and.pencil")
-            }
-
-            Button(action: onStartConnect) {
-                Label("Connect To...", systemImage: "point.3.connected.trianglepath.dotted")
-            }
-
-            Button(action: onEditNote) {
-                Label(node.noteText.isEmpty ? "Add Note" : "Edit Note", systemImage: "bubble.left")
-            }
-
-            Button(action: onDuplicate) {
-                Label("Duplicate", systemImage: "plus.square.on.square")
-            }
-
-            Divider()
-
-            Button(role: .destructive, action: onDelete) {
-                Label("Delete Node", systemImage: "trash")
-            }
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.system(size: 12 * zoomScale, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: 22 * zoomScale, height: 22 * zoomScale)
-                .contentShape(Rectangle())
-        }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
+        FlowNodeContextMenu(
+            hasNote: !node.noteText.isEmpty,
+            zoomScale: zoomScale,
+            onEdit: onEdit,
+            onStartConnect: onStartConnect,
+            onEditNote: onEditNote,
+            onDuplicate: onDuplicate,
+            onDelete: onDelete
+        )
     }
 
     private func connectionPort() -> some View {
@@ -316,44 +275,5 @@ struct FlowNodeCardView<DragGestureType: Gesture>: View {
                 onQuickAdd(kind, direction)
             }
         }
-    }
-}
-
-struct QuickAddNodeMenu: View {
-    let onSelectKind: (FlowNodeKind) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Add Flow Element")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 6)
-                .padding(.top, 2)
-
-            ForEach(FlowNodeKind.allCases) { kind in
-                Button {
-                    onSelectKind(kind)
-                } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: kind.systemImage)
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(kind.accentColor)
-                            .frame(width: 20, height: 20)
-
-                        Text(kind.displayName)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.primary)
-
-                        Spacer()
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 6)
-                    .contentShape(RoundedRectangle(cornerRadius: 6))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(10)
-        .frame(width: 200)
     }
 }

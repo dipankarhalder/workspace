@@ -44,6 +44,15 @@ final class Project {
         set { themeRaw = newValue.rawValue }
     }
 
+    var doneColumnNames: Set<String> {
+        Set(columns.filter(\.isDoneColumn).map(\.name))
+    }
+
+    var completedTaskCount: Int {
+        let doneNames = doneColumnNames
+        return tasks.filter { doneNames.contains($0.statusName) || $0.isDone }.count
+    }
+
     init(
         name: String,
         summary: String = "",

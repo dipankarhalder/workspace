@@ -16,14 +16,14 @@ struct TaskDetailDrawerView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            // Header bar
-            HStack(spacing: 10) {
-                Text("Task Details")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.secondary)
-                    .textCase(.uppercase)
-
+        AppSideDrawer(
+            title: "Task Details",
+            width: 440,
+            padding: 20,
+            hasCancelShortcut: true,
+            onClose: onClose
+        ) {
+            HStack(spacing: 8) {
                 if todo.flagged {
                     Label("Flagged", systemImage: "flag")
                         .font(.caption2.weight(.semibold))
@@ -32,8 +32,6 @@ struct TaskDetailDrawerView: View {
                         .padding(.vertical, 3)
                         .background(.red.opacity(0.12), in: Capsule())
                 }
-
-                Spacer()
 
                 Button(action: onEdit) {
                     Label("Edit", systemImage: "square.and.pencil")
@@ -45,19 +43,8 @@ struct TaskDetailDrawerView: View {
                 }
                 .buttonStyle(AppDestructiveButtonStyle(height: AppControlMetrics.headerHeight, horizontalPadding: 12))
                 .help("Delete Task")
-
-                Button(action: onClose) {
-                    Image(systemName: "xmark.circle")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain)
-                .keyboardShortcut(.cancelAction)
-                .help("Close")
             }
-
-            Divider()
-
+        } content: {
             // Title
             Text(todo.title)
                 .font(.title2.bold())
@@ -166,11 +153,7 @@ struct TaskDetailDrawerView: View {
             )
 
             // Description Section
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Description")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-
+            AppFormField("Description", spacing: 6) {
                 let attrNotes = todo.attributedNotes
                 let hasAttachment = attrNotes.length > 0 && attrNotes.containsAttachments(in: NSRange(location: 0, length: attrNotes.length))
                 let isEmptyDescription = todo.taskNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !hasAttachment
@@ -196,15 +179,6 @@ struct TaskDetailDrawerView: View {
                         )
                 }
             }
-        }
-        .padding(20)
-        .frame(width: 440)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .background(Color(nsColor: .windowBackgroundColor))
-        .overlay(alignment: .leading) {
-            Rectangle()
-                .fill(Color(nsColor: .separatorColor))
-                .frame(width: 1)
         }
     }
 }
