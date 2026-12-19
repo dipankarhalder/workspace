@@ -38,40 +38,23 @@ struct ProjectEditorSheet: View {
 
                 Spacer()
 
-                Button {
+                AppCloseButton {
                     dismiss()
-                } label: {
-                    Image(systemName: "xmark.circle")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
             }
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Project Name")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-
+            AppFormField("Project Name", spacing: 6) {
                 TextField("e.g., Mobile Web Revamp", text: $name)
                     .appInputFieldStyle()
                     .focused($isNameFocused)
             }
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Description")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-
+            AppFormField("Description", spacing: 6) {
                 TextField("Short summary about this project", text: $summary)
                     .appInputFieldStyle()
             }
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Color Theme")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-
+            AppFormField("Color Theme", spacing: 6) {
                 HStack(spacing: 10) {
                     ForEach(ProjectTheme.allCases) { option in
                         Button {

@@ -27,14 +27,9 @@ struct TeamManagementSheet: View {
 
                 Spacer()
 
-                Button {
+                AppCloseButton {
                     dismiss()
-                } label: {
-                    Image(systemName: "xmark.circle")
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
             }
 
             Divider()
